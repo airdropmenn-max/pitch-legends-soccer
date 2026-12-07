@@ -44,11 +44,14 @@ export function kickBall(ball, tx, ty, speed, loft) {
   ball.free = true;
 }
 
-/** Glue a dribbled ball a step ahead of its carrier, in the carrier's facing. */
+/** Glue a dribbled ball a step ahead of its carrier, in the carrier's facing.
+ *  The ball is clamped inside the pitch: a dribbled ball must never sit past
+ *  a line, or the next pass or tackle would free it already over the line
+ *  and score a goal nobody shot — only a free ball may cross one. */
 export function dribbleBall(ball, carrier, facingX, facingY) {
   const ahead = PLAYER.radius + BALL.radius + 3;
-  ball.x = carrier.x + facingX * ahead;
-  ball.y = carrier.y + facingY * ahead;
+  ball.x = clamp(carrier.x + facingX * ahead, PITCH.x, PITCH_RIGHT);
+  ball.y = clamp(carrier.y + facingY * ahead, PITCH.y, PITCH_BOTTOM);
   ball.z = 0;
   ball.vx = 0;
   ball.vy = 0;

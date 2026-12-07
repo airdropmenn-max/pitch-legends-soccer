@@ -6,7 +6,7 @@
 
 import { STEP } from './config.js';
 import { autopilotInput } from './ai.js';
-import { createWorld, startMatch, stepWorld } from './world.js';
+import { createWorld, stageBallBoy, startMatch, stepWorld } from './world.js';
 
 const PLAY_SECONDS = 19;
 const GOAL_HUNT_SECONDS = 95;
@@ -77,7 +77,7 @@ function forceGoal(world) {
     world.score[0] += 1;
     world.goalTeam = 0;
     world.phase = 'goal';
-    world.phaseT = 0.9;
+    world.phaseT = 0.45;
     world.banner = { text: 'GOAL!', sub: `COMETS ${world.score[0]} — ${world.score[1]} FALCONS`, t: 1.7 };
     world.crowdWave = 1;
     world.crowdExcite = 1;
@@ -111,6 +111,10 @@ export function stageShot(name, seed) {
       stepWorld(world, STEP, autopilotInput(world, world.rng));
       guard += 1;
     }
+    // Freeze on a throw-in instead of open play: the ball boy fetching the
+    // ball is the game's living moment, and the players drifting home stand
+    // spread out, all ten shirts readable instead of piled on the ball.
+    if (world.phase === 'play') stageBallBoy(world);
     return world;
   }
   if (name === 'goal') {
@@ -121,8 +125,9 @@ export function stageShot(name, seed) {
     }
     if (world.phase !== 'goal') forceGoal(world);
     // Freeze the celebration at its peak: confetti mid-flight, wave mid-stand.
+    // phaseT 0.45 keeps the crowd wave near full height (it decays fast).
     let guard = 0;
-    while (world.phase === 'goal' && world.phaseT < 0.9 && guard < Math.floor(5 / STEP)) {
+    while (world.phase === 'goal' && world.phaseT < 0.45 && guard < Math.floor(5 / STEP)) {
       stepWorld(world, STEP, autopilotInput(world, world.rng));
       guard += 1;
     }

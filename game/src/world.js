@@ -5,10 +5,10 @@
 import {
   BALL, BALL_BOY, GOAL_BOTTOM, GOAL_TOP, KEEPER, MATCH_SECONDS, PITCH,
   PITCH_BOTTOM, PITCH_CENTRE_X, PITCH_CENTRE_Y, PITCH_RIGHT, PLAYER, ROLES,
-  TEAMS,
+  STEP, TEAMS,
 } from './config.js';
 import { clamp, dist, makeRng, pick, range } from './random.js';
-import { aimAtGoal, aiMove, attackGoalX, choosePassTarget, defendGoalX, judgeShot, supportTarget } from './ai.js';
+import { aimAtGoal, aiMove, attackGoalX, autopilotInput, choosePassTarget, defendGoalX, judgeShot, supportTarget } from './ai.js';
 import { clampToPitch, crossedGoalLine, dribbleBall, kickBall, movePlayer, outOfBounds, rollBall, separatePlayers } from './physics.js';
 
 const NUMBERS = [[1, 2, 3, 9, 10], [1, 4, 5, 7, 11]];
@@ -344,6 +344,33 @@ function updateBallBoy(world, dt) {
   }
 }
 
+/**
+ * Stage a throw-in through the real rules: send the ball over the nearest
+ * touchline, then run the ball boy forward until he is carrying it back.
+ * Used by the screenshot hook so the cover can show the ball boy — a real
+ * match moment, reached through the game's own out-of-bounds path.
+ */
+export function stageBallBoy(world) {
+  const ball = world.ball;
+  world.carrier = null;
+  world.possession = null;
+  ball.free = true;
+  ball.z = 0;
+  ball.vx = 0;
+  ball.vy = ball.y < PITCH_CENTRE_Y ? -900 : 900;
+  ball.vz = 0;
+  let guard = 0;
+  while (world.phase === 'play' && guard < Math.floor(5 / STEP)) {
+    stepWorld(world, STEP, autopilotInput(world, world.rng));
+    guard += 1;
+  }
+  guard = 0;
+  while (world.phase === 'out' && world.ballBoy.stage !== 'carry' && guard < Math.floor(10 / STEP)) {
+    stepWorld(world, STEP, autopilotInput(world, world.rng));
+    guard += 1;
+  }
+}
+
 function updateConfetti(world, dt) {
   for (const piece of world.confetti) {
     piece.x += piece.vx * dt;
@@ -371,7 +398,7 @@ function updateCarrierAI(world, dt) {
     }
     return;
   }
-  if (goalDist < 320 && world.rng() < 0.22) {
+  if (goalDist < 280 && world.rng() < 0.10) {
     carrier.decideAt = world.time;
     doShoot(world, carrier);
     return;

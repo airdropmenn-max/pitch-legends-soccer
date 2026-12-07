@@ -156,7 +156,7 @@ export function aimAtGoal(ball, keeper, rng, team) {
   const nearCorner = farCorner === GOAL_TOP + 16 ? GOAL_BOTTOM - 16 : GOAL_TOP + 16;
   const corner = rng() < 0.72 ? farCorner : nearCorner;
   // Most shots are on target; a few are rushed and sprayed wide of the post.
-  const spray = rng() < 0.18 ? range(rng, -48, 48) : 0;
+  const spray = rng() < 0.28 ? range(rng, -56, 56) : 0;
   const y = corner + range(rng, -30, 30) + spray;
   return { x: goalX, y };
 }
@@ -188,7 +188,7 @@ export function autopilotInput(world, rng) {
       intent.pass = true;
       world.autoPassAt = world.time;
     }
-    if (goalDist < 230 && world.time - (world.autoShotAt || 0) > 2.6 && rng() < 0.35) {
+    if (goalDist < 210 && world.time - (world.autoShotAt || 0) > 4.0 && rng() < 0.20) {
       intent.shoot = true;
       world.autoShotAt = world.time;
     }

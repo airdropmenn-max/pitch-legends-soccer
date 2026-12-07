@@ -5,7 +5,7 @@
 // the match state, even shrunk to a contact sheet.
 
 import {
-  FONT, GOAL, GOAL_BOTTOM, GOAL_TOP, PALETTE, PITCH, PITCH_BOTTOM,
+  BALL, FONT, GOAL, GOAL_BOTTOM, GOAL_TOP, PALETTE, PITCH, PITCH_BOTTOM,
   PITCH_CENTRE_X, PITCH_CENTRE_Y, PITCH_RIGHT, PLAYER, TEAMS, VIEW,
 } from './config.js';
 import { clamp, makeRng, range } from './random.js';
@@ -51,7 +51,7 @@ function drawStands(ctx, world) {
     let lift = 0;
     if (world.crowdWave > 0) {
       const wave = Math.sin(dot.x * 0.021 - world.time * 11);
-      lift = Math.max(0, wave) * 13 * world.crowdWave;
+      lift = Math.max(0, wave) * 20 * world.crowdWave;
     }
     if (world.crowdExcite > 0) lift += Math.abs(Math.sin(world.time * 17 + dot.phase)) * 4 * world.crowdExcite;
     ctx.fillStyle = dot.colour;
@@ -165,10 +165,10 @@ function drawBallBoy(ctx, world) {
   if (boy.hasBall) {
     ctx.fillStyle = PALETTE.ball;
     ctx.beginPath();
-    ctx.arc(boy.x + 12, boy.y - 8 + bob, 6, 0, Math.PI * 2);
+    ctx.arc(boy.x + 12, boy.y - 8 + bob, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#222';
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 }
@@ -222,14 +222,17 @@ function drawPlayer(ctx, player, world) {
 
 function drawBall(ctx, world) {
   const ball = world.ball;
+  // While the ball boy carries it, the ball rides in his hands (drawn by
+  // drawBallBoy) — drawing it again at his centre would hide him entirely.
+  if (world.ballBoy.active && world.ballBoy.hasBall) return;
   const z = ball.z;
   const speed = Math.hypot(ball.vx, ball.vy);
-  if (speed > 260) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 4;
+  if (speed > 200) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(ball.x - ball.vx * 0.045, ball.y - ball.vy * 0.045);
+    ctx.moveTo(ball.x - ball.vx * 0.07, ball.y - ball.vy * 0.07);
     ctx.lineTo(ball.x, ball.y);
     ctx.stroke();
   }
@@ -259,7 +262,7 @@ function drawBall(ctx, world) {
   }
 }
 
-const BALL_RADIUS = 8;
+const BALL_RADIUS = BALL.radius;
 
 function drawConfetti(ctx, world) {
   for (const piece of world.confetti) {

@@ -48,24 +48,24 @@ export const PLAYER = {
 };
 
 export const BALL = {
-  radius: 8,
+  radius: 11,
   /** Rolling friction, px/s^2, while the ball is on the grass. */
   friction: 380,
   passSpeed: 560,
-  shotSpeed: 700,
+  shotSpeed: 660,
   /** Loft above this at the goal line sails over the bar: no goal, goal kick. */
   barHeight: 26,
   gravity: 520,
   /** A shot's loft peaks between these heights. */
   shotLoftMin: 8,
-  shotLoftMax: 30,
+  shotLoftMax: 34,
 };
 
 export const KEEPER = {
   /** Seconds a keeper waits before reacting to a shot. */
   reactionMin: 0.10,
-  reactionMax: 0.32,
-  diveSpeed: 560,
+  reactionMax: 0.26,
+  diveSpeed: 600,
   /** How far off his line a keeper may stray while the ball is near. */
   patrol: 46,
 };
